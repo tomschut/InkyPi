@@ -23,6 +23,10 @@ class ImmichProvider:
         "{base}/api/assets/{id}/thumbnail",               # Immich older (no size param)
     ]
 
+    # The refresh task holds its lock for the whole render, so a request that
+    # never returns also blocks every web request waiting on that lock.
+    API_TIMEOUT = 30
+
     def __init__(self, base_url: str, key: str, image_loader):
         self.base_url = base_url
         self.key = key
@@ -68,7 +72,7 @@ class ImmichProvider:
 
     def get_album_id(self, album: str) -> str:
         logger.debug(f"Fetching albums from {self.base_url}")
-        r = self.session.get(f"{self.base_url}/api/albums", headers=self.headers)
+        r = self.session.get(f"{self.base_url}/api/albums", headers=self.headers, timeout=self.API_TIMEOUT)
         r.raise_for_status()
         albums = r.json()
 
@@ -91,6 +95,7 @@ class ImmichProvider:
             f"{self.base_url}/api/search/metadata",
             headers=self.headers,
             json={"albumIds": [album_id], "type": "IMAGE", "withExif": False},
+            timeout=self.API_TIMEOUT,
         )
         if r.status_code == 200:
             search_data = r.json() or {}
@@ -105,6 +110,7 @@ class ImmichProvider:
             f"{self.base_url}/api/albums/{album_id}",
             headers=self.headers,
             params={"withAssets": "true"},
+            timeout=self.API_TIMEOUT,
         )
         r2.raise_for_status()
         album_data = r2.json()

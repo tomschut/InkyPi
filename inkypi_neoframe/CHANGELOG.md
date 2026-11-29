@@ -1,3 +1,10 @@
+# 0.5.1
+
+- Immich album requests time out after 30 s. Before, a request that Immich
+  never answered froze InkyPi for good: no more refreshes, and the web UI and
+  `/api/current_frame` stopped responding while the add-on still showed as
+  running.
+
 # 0.5.0
 
 - Playlists that are active at the same time now take turns: each refresh
